@@ -112,17 +112,23 @@ class HeatExchangerTile : public tessera::Tile {
       else if(a==4) lv_obj_set_style_text_align(axis_labels_[a],LV_TEXT_ALIGN_RIGHT,LV_PART_MAIN);
       else lv_obj_set_style_text_align(axis_labels_[a],LV_TEXT_ALIGN_CENTER,LV_PART_MAIN);
     }
-    values_=ui::label(parent_,Font::BODY,theme::INK);
-    lv_obj_set_pos(values_,0,height_-ui::line_height(Font::BODY)-ui::px(2));
-    lv_obj_set_width(values_,width_); lv_label_set_long_mode(values_,LV_LABEL_LONG_DOT);
+        values_=ui::label(parent_,Font::BODY,theme::INK);
+    const int period_width=std::max(48,ui::px(64));
+    const int value_y=height_-ui::line_height(Font::BODY)-ui::px(2);
+
+    // Sensor values on the bottom row, leaving room for period selector.
+    lv_obj_set_pos(values_,0,value_y);
+    lv_obj_set_width(values_,std::max(1,width_-period_width-ui::px(6)));
+    lv_label_set_long_mode(values_,LV_LABEL_LONG_DOT);
+
     status_=ui::label(parent_,Font::BODY,theme::MUTED);
     lv_obj_set_pos(status_,0,axis_y+ui::line_height(Font::BODY));
-    const int footer_y=axis_y+ui::line_height(Font::BODY);
-    const int period_width=std::max(48,ui::px(64));
-    lv_obj_set_pos(period_,std::max(0,width_-period_width),footer_y);
+    lv_obj_set_width(status_,width_);
+
+    // Period selector aligned to the right of the sensor values.
+    lv_obj_set_pos(period_,std::max(0,width_-period_width),value_y);
     lv_obj_set_width(period_,period_width);
     lv_obj_set_style_text_align(period_,LV_TEXT_ALIGN_RIGHT,LV_PART_MAIN);
-    lv_obj_set_width(status_,std::max(1,width_-period_width-ui::px(6)));
     refresh_text(); plugin_->listen(this); request(); on_theme();
   }
 
